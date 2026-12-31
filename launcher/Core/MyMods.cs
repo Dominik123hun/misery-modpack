@@ -13,9 +13,9 @@ namespace MiseryModpack
         public string[] Kit;
         public static readonly Template[] All =
         {
-            new Template { Key = "message", Title = "Message on screen", About = "Shows a note when your save loads. The easiest one to start with.", Kit = new[] { "misery" } },
-            new Template { Key = "menu", Title = "Page in the Escape menu", About = "A button below Settings with its own page and switches.", Kit = new[] { "misery", "menu" } },
-            new Template { Key = "empty", Title = "Empty", About = "Only the part that every mod needs.", Kit = new[] { "misery" } },
+            new Template { Key = "message", Title = "Message on screen", About = "Shows a note when your save loads. The easiest one to start with.", Kit = new[] { "misery", "progress" } },
+            new Template { Key = "menu", Title = "Page in the Escape menu", About = "A button below Settings with its own page and switches.", Kit = new[] { "misery", "progress", "menu" } },
+            new Template { Key = "empty", Title = "Empty", About = "Only the part that every mod needs.", Kit = new[] { "misery", "progress" } },
         };
     }
 

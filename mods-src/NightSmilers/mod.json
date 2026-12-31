@@ -1,0 +1,22 @@
+{
+  "id": "NightSmilers",
+  "name": "Night Smilers",
+  "version": "0.1.0",
+  "by": "Dominik123hun",
+  "description": "At night, smiling people walk the map. They talk to you. Get too close and they change and sprint. The bunker is safe. Some trees are hollow, and they go down a long way.",
+  "who": "Everyone needs it, because every PC draws them.",
+  "early": true,
+  "kit": ["misery", "menu", "link", "progress"],
+  "changes": [
+    {
+      "version": "0.1.0",
+      "notes": [
+        "First test version. It has never run in the real game, so it starts switched off.",
+        "Eight different people with their own voices, and what they turn into.",
+        "They come at sunset, leave at sunrise, and can't get into the bunker. You can kill them.",
+        "The first nights are easy. More and tougher ones come with every bomb you survive.",
+        "Two or three faraway trees per map, with four hidden places below them. Rarely with good loot."
+      ]
+    }
+  ]
+}

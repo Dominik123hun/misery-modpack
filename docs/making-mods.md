@@ -39,6 +39,8 @@ After something on a button changes, call `Menu.redraw()`. To open another page,
 | `Misery.players()` | Everyone in the game, with `name`, `controller` and `player` (host only) |
 | `Misery.isHost()` | `true` on the host's PC and when playing alone |
 | `Misery.inBunker(player)` | `true`, `false`, or `nil` when it can't tell |
+| `Progress.level()` | How far the save is: 0 when new, 1 after 15 bombs (`local Progress = require("progress")`) |
+| `Progress.grow(2, 8)` | A number that starts at 2 and grows to 8 with the bombs survived |
 | `Misery.first("BP_GlobalManager_C")` | The first object of a game class |
 | `Misery.all("BP_SGKController_C")` | All objects of a game class |
 
@@ -46,6 +48,8 @@ Two rules keep the game from crashing:
 
 - Objects disappear at any moment. Check `Misery.valid(object)` right before you use one you kept.
 - Do game things only inside `step` or a button. Don't use `LoopAsync` or `ExecuteWithDelay`.
+
+Our rule for the pack: nothing strong at the start of a save. Use `Progress.grow` for damage, loot and numbers.
 
 ## Share it
 

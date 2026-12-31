@@ -89,7 +89,7 @@ namespace MiseryModpack
             {
                 var (text, color) = StateOf(row);
                 var mod = row.Have?.Info.from == "test" ? row.Have.Info : row.Mod;
-                var card = new ModCard(mod, !main.Settings.IsOff(row.Mod.id), text, color, on => { main.Settings.SetOff(row.Mod.id, !on); main.Settings.Save(); Describe(); }, () => Choose(row.Mod.id)) { Chosen = row.Mod.id == chosen };
+                var card = new ModCard(mod, !main.Settings.IsOff(row.Mod), text, color, on => { main.Settings.SetOff(row.Mod.id, !on); main.Settings.Save(); BeginInvoke((Action)Reload); }, () => Choose(row.Mod.id)) { Chosen = row.Mod.id == chosen };
                 card.Switch.Enabled = !main.Busy;
                 list.Controls.Add(card);
             }
@@ -111,6 +111,7 @@ namespace MiseryModpack
         (string, Color) StateOf(Row row)
         {
             if (row.Have?.Info.from == "test") return ("Your test copy", Theme.Yellow);
+            if (row.Mod.early == true && main.Settings.IsOff(row.Mod)) return ("Early test, off", Theme.Soft);
             if (row.Have == null) return ("Not installed yet", Theme.Soft);
             if (!row.Listed) return (row.Have.Info.from == "pack" ? "No longer in the pack" : "From a file", Theme.Soft);
             if (row.Have.Info.version != row.Mod.version) return ("New version", Theme.Yellow);
@@ -127,7 +128,7 @@ namespace MiseryModpack
                 var steps = main.Installer().Plan(main.Pack, main.Settings);
                 string text = steps.Count > 0 ? "Play will " + string.Join(", ", steps) + ", then start the game." : "Everything is up to date.";
                 if (main.Offline) text = "No connection, so this is the mod list from last time. " + text;
-                var twice = rows.FirstOrDefault(row => row.Listed && !main.Settings.IsOff(row.Mod.id) && main.Game.HasWorkshopItem(row.Mod.workshop));
+                var twice = rows.FirstOrDefault(row => row.Listed && !main.Settings.IsOff(row.Mod) && main.Game.HasWorkshopItem(row.Mod.workshop));
                 if (twice != null) text = twice.Mod.Title + " is also on this PC through the Steam Workshop. Unsubscribe there, so it doesn't run twice. " + text;
                 Status(text);
             }

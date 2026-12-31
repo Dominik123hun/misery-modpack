@@ -66,6 +66,15 @@ static class CoreTests
         Directory.CreateDirectory(P("SteamA", "steamapps", "workshop", "content", "2119830", "3866865704"));
         Check(game.HasWorkshopItem("3866865704") && !game.HasWorkshopItem("1") && !game.HasWorkshopItem(".."), "a Workshop copy is noticed");
 
+        // A mod that is an early test waits until the player switches it on
+        var early = pack.mods.FirstOrDefault(mod => mod.early == true);
+        if (early != null)
+        {
+            Check(new Settings().IsOff(early), "an early test starts switched off");
+            settings.SetOff(early.id, false);
+            Check(!settings.IsOff(early), "and can be switched on");
+        }
+
         // A first install
         var before = Everything(game.Root);
         var installer = new Installer(game, said.Add);
@@ -130,7 +139,7 @@ static class CoreTests
         var friend = new Installer(other, said.Add);
         friend.InstallZip(zip, null, pack);
         Check(friend.Installed().Single().Info.version == "1.0.1" && friend.Installed().Single().Info.from == "file", "a friend can add the file");
-        friend.Prepare(pack, new Settings()).Wait();
+        friend.Prepare(pack, settings).Wait();
         Check(friend.Ready && friend.Installed().Count == pack.mods.Count + 1 && friend.Installed().All(one => one.On), "and Play sets up the rest around it");
         friend.RemoveMod(test.id);
         Check(friend.Installed().Count == pack.mods.Count, "a mod from a file can be removed");

@@ -2,9 +2,9 @@
   "format": 1,
   "name": "MISERY Modpack",
   "launcher": {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "url": "MiseryModpack.exe",
-    "sha256": "69bebda7fb825c952ce805ae739804abbe81cb51d1a0ede2b171202d1856352f"
+    "sha256": "59df0631b8d2a24f52a041bb729e6774a2ab7f395cb7b85e0b31c9111925f6ce"
   },
   "ue4ss": {
     "version": "4.0.0",
@@ -67,6 +67,29 @@
       ],
       "url": "mods/SkipShining-1.0.0.zip",
       "sha256": "45977969ad0e82b0b97531f52a850429ccb1c916a6f7e415bed367c94e1c7e5d"
+    },
+    {
+      "id": "NightSmilers",
+      "name": "Night Smilers",
+      "version": "0.1.0",
+      "by": "Dominik123hun",
+      "description": "At night, smiling people walk the map. They talk to you. Get too close and they change and sprint. The bunker is safe. Some trees are hollow, and they go down a long way.",
+      "who": "Everyone needs it, because every PC draws them.",
+      "early": true,
+      "changes": [
+        {
+          "version": "0.1.0",
+          "notes": [
+            "First test version. It has never run in the real game, so it starts switched off.",
+            "Eight different people with their own voices, and what they turn into.",
+            "They come at sunset, leave at sunrise, and can't get into the bunker. You can kill them.",
+            "The first nights are easy. More and tougher ones come with every bomb you survive.",
+            "Two or three faraway trees per map, with four hidden places below them. Rarely with good loot."
+          ]
+        }
+      ],
+      "url": "mods/NightSmilers-0.1.0.zip",
+      "sha256": "db870adbdb56adf548b4303c7d28d3b21d6f31e37a11b756ba6ee468e69e55db"
     }
   ]
 }

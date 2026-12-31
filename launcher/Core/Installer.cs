@@ -215,7 +215,7 @@ namespace MiseryModpack
             var installed = Installed();
             foreach (var mod in pack?.mods ?? new List<ModInfo>())
             {
-                if (settings.IsOff(mod.id)) continue;
+                if (settings.IsOff(mod)) continue;
                 var have = installed.FirstOrDefault(one => Same(one.Info.id, mod.id));
                 if (have == null) steps.Add("install " + mod.Title);
                 else if (have.Info.from != "test" && have.Info.version != mod.version) steps.Add("update " + mod.Title + " to " + mod.version);
@@ -232,7 +232,7 @@ namespace MiseryModpack
             foreach (var mod in listed)
             {
                 var have = installed.FirstOrDefault(one => Same(one.Info.id, mod.id));
-                bool off = settings.IsOff(mod.id);
+                bool off = settings.IsOff(mod);
                 // Your own test copy of a mod wins over the pack's version until you take it out.
                 if (!off && (have == null || (have.Info.from != "test" && have.Info.version != mod.version)))
                 {
@@ -245,7 +245,7 @@ namespace MiseryModpack
             {
                 // A mod that left the pack no longer loads. Mods from friends and your own follow their switch.
                 bool gone = pack != null && other.Info.from == "pack";
-                SwitchMod(other.Info.id, !gone && !settings.IsOff(other.Info.id));
+                SwitchMod(other.Info.id, !gone && !settings.IsOff(other.Info));
             }
         }
 

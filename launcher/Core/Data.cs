@@ -21,6 +21,7 @@ namespace MiseryModpack
     {
         public string id, name, version, by, description, who, workshop, url, sha256;
         public string from;   // only in the game folder: "pack", "file" (from a friend) or "test" (your own)
+        public bool? early;   // a first test: switched off until the player wants it
         public List<Change> changes;
 
         public static readonly Regex GoodId = new Regex(@"^[A-Za-z][A-Za-z0-9_]{1,39}$");
@@ -55,7 +56,7 @@ namespace MiseryModpack
     class Settings
     {
         public string game, author, packUrl;
-        public List<string> off = new List<string>();
+        public List<string> off = new List<string>(), on = new List<string>();   // mods the player switched himself
 
         public static Settings Load()
         {
@@ -67,11 +68,14 @@ namespace MiseryModpack
             Directory.CreateDirectory(Places.Data);
             Files.WriteText(Places.SettingsFile, Json.Write(this));
         }
-        public bool IsOff(string id) => off != null && off.Contains(id, StringComparer.OrdinalIgnoreCase);
+        static bool Has(List<string> list, string id) => list != null && list.Contains(id, StringComparer.OrdinalIgnoreCase);
+        public bool IsOff(ModInfo mod) => Has(off, mod.id) || mod.early == true && !Has(on, mod.id);
         public void SetOff(string id, bool value)
         {
-            off = (off ?? new List<string>()).Where(other => !other.Equals(id, StringComparison.OrdinalIgnoreCase)).ToList();
-            if (value) off.Add(id);
+            List<string> Without(List<string> list) => (list ?? new List<string>()).Where(other => !other.Equals(id, StringComparison.OrdinalIgnoreCase)).ToList();
+            off = Without(off);
+            on = Without(on);
+            (value ? off : on).Add(id);
         }
     }
 

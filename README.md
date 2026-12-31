@@ -21,6 +21,10 @@ Want the normal game? Press **Play without mods**, or **Setup**, **Remove all mo
 |---|---|---|
 | Gnome Sorter | A gnome keeps the bunker's storage sorted. Esc, then Gnome. | The host. Friends need it to use the menu. |
 | Skip Shining | Everyone votes, and the bomb falls early. Esc, then Skip Shining. | Everyone |
+| Night Smilers (early test, starts switched off) | At night smiling people walk the map, talk to you, and change when you get too close. The bunker is safe. Two or three trees per map are hollow and lead to hidden places. Esc, then Night Smilers. | Everyone |
+
+![Night Smilers](docs/night-smilers.png)
+![The hidden places under the trees](docs/faraway-trees.png)
 
 They are early versions. The launcher copies your saves before every start (Setup, Open the copies).
 
@@ -35,6 +39,7 @@ The launcher's **Make mods** page makes a small mod that already works, puts it 
 - `mods-src/`: the source of the mods, `kit/`: the parts they share
 - `launcher/`: the source of the launcher (C#)
 - `test/`: tests that run the mods against a pretend game
-- `tools/build.py`: packs the mods and writes `pack.json`
+- `tools/build.py`: packs the mods and writes `pack.json`. The `smilers_*.py` files draw the creatures and rooms and make the voices
+- `CLAUDE.md`: the rules for our mods, such as nothing strong at the start of a save
 
-The launcher downloads [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) 4.0.0 from its own release page and checks it before installing. Parts of the mods are adapted from [MISERY Mod Hub](https://github.com/SkillerDankOP/misery-mod-hub) and [Storage Overhaul](https://github.com/SkillerDankOP/misery-storage-overhaul) by SkillerDankOP (MIT, see [the license](kit/LICENSE-ThirdParty.txt)). This is a fan project and not made by the developers of MISERY.
+The launcher downloads [UE4SS](https://github.com/UE4SS-RE/RE-UE4SS) 4.0.0 from its own release page and checks it before installing. Parts of the mods are adapted from [MISERY Mod Hub](https://github.com/SkillerDankOP/misery-mod-hub) and [Storage Overhaul](https://github.com/SkillerDankOP/misery-storage-overhaul) by SkillerDankOP (MIT, see [the license](kit/LICENSE-ThirdParty.txt)). The spoken lines of Night Smilers use the free [CMU Flite](http://cmuflite.org) voices. This is a fan project and not made by the developers of MISERY.

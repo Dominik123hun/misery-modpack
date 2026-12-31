@@ -1,0 +1,30 @@
+{
+  "id": "GnomeSorter",
+  "name": "Gnome Sorter",
+  "version": "0.6.0",
+  "by": "Dominik123hun",
+  "description": "Your gnome keeps the bunker sorted by himself: food in the fridge, ammo in military boxes. Press Esc, then Gnome, to choose what goes where.",
+  "who": "The host needs it. Friends need it to use the menu.",
+  "workshop": "3866865704",
+  "kit": ["menu", "link"],
+  "changes": [
+    {
+      "version": "0.6.0",
+      "notes": [
+        "Everyone in the game can use the Gnome menu, not only the host.",
+        "The gnome walks to a container before the items move. You can switch the walking off.",
+        "A container can hold several types. New types: drinks, plants, magazines, tools, medical, building and things to sell.",
+        "Rules for single items: always in one container, never move, or things to sell.",
+        "Containers keep their choices when you move them."
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "notes": ["The Gnome button sits right below Settings.", "Long container names fit on the buttons."]
+    },
+    {
+      "version": "0.4.0",
+      "notes": ["The Gnome page in the Escape menu replaces the keys."]
+    }
+  ]
+}

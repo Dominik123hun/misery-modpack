@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "name": "MISERY Modpack",
+  "launcher": {
+    "version": "1.0.0",
+    "url": "MiseryModpack.exe",
+    "sha256": "69bebda7fb825c952ce805ae739804abbe81cb51d1a0ede2b171202d1856352f"
+  },
+  "ue4ss": {
+    "version": "4.0.0",
+    "url": "https://github.com/UE4SS-RE/RE-UE4SS/releases/download/v4.0.0/UE4SS_v4.0.0.zip",
+    "sha256": "251ad0d1381a241750e036f5918cbf2b5d7ec58ebc608cb2dd09d459d0c81e45"
+  },
+  "mods": [
+    {
+      "id": "GnomeSorter",
+      "name": "Gnome Sorter",
+      "version": "0.6.0",
+      "by": "Dominik123hun",
+      "description": "Your gnome keeps the bunker sorted by himself: food in the fridge, ammo in military boxes. Press Esc, then Gnome, to choose what goes where.",
+      "who": "The host needs it. Friends need it to use the menu.",
+      "workshop": "3866865704",
+      "changes": [
+        {
+          "version": "0.6.0",
+          "notes": [
+            "Everyone in the game can use the Gnome menu, not only the host.",
+            "The gnome walks to a container before the items move. You can switch the walking off.",
+            "A container can hold several types. New types: drinks, plants, magazines, tools, medical, building and things to sell.",
+            "Rules for single items: always in one container, never move, or things to sell.",
+            "Containers keep their choices when you move them."
+          ]
+        },
+        {
+          "version": "0.5.0",
+          "notes": [
+            "The Gnome button sits right below Settings.",
+            "Long container names fit on the buttons."
+          ]
+        },
+        {
+          "version": "0.4.0",
+          "notes": [
+            "The Gnome page in the Escape menu replaces the keys."
+          ]
+        }
+      ],
+      "url": "mods/GnomeSorter-0.6.0.zip",
+      "sha256": "fcbb89402fe9c0c0d9b8e23a32d145e3de1e1be1e62905369375dfa202807a5b"
+    },
+    {
+      "id": "SkipShining",
+      "name": "Skip Shining",
+      "version": "1.0.0",
+      "by": "Dominik123hun",
+      "description": "Don't want to wait for the bomb? Press Esc, then Skip Shining, and vote. When everyone in the game votes yes, it falls about 20 seconds later.",
+      "who": "Everyone needs it, because everyone votes.",
+      "changes": [
+        {
+          "version": "1.0.0",
+          "notes": [
+            "First version.",
+            "The page shows who voted, who is still outside, and who doesn't have the mod.",
+            "One no ends the vote."
+          ]
+        }
+      ],
+      "url": "mods/SkipShining-1.0.0.zip",
+      "sha256": "45977969ad0e82b0b97531f52a850429ccb1c916a6f7e415bed367c94e1c7e5d"
+    }
+  ]
+}

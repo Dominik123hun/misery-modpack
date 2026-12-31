@@ -1,0 +1,19 @@
+{
+  "id": "SkipShining",
+  "name": "Skip Shining",
+  "version": "1.0.0",
+  "by": "Dominik123hun",
+  "description": "Don't want to wait for the bomb? Press Esc, then Skip Shining, and vote. When everyone in the game votes yes, it falls about 20 seconds later.",
+  "who": "Everyone needs it, because everyone votes.",
+  "kit": ["misery", "menu", "link"],
+  "changes": [
+    {
+      "version": "1.0.0",
+      "notes": [
+        "First version.",
+        "The page shows who voted, who is still outside, and who doesn't have the mod.",
+        "One no ends the vote."
+      ]
+    }
+  ]
+}

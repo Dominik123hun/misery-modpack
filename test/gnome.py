@@ -6,7 +6,7 @@ mk=tempfile.mkdtemp
 def new(setup, cfg="", pre=""):
     lua=L.LuaRuntime(unpack_returned_tuples=True); lua.globals().TMP=mk()
     lua.execute("package.path='%s?.lua;%s?.lua;%s?.lua'; os.getenv=function() return TMP..'/x' end; W=require('world')"%(BASE,HERE+'../kit/',HERE))
-    lua.execute("""W.catalog={Ammo_9mm={'9mm rounds',60},Food_Bread={'Bread',1},Food_Can={'Canned meat',5},Drink_Vodka={'Vodka',1},Resource_Wood={'Wood',20},Resource_Nails={'Nails',50},Weapon_Rifle={'Rifle',1},Consumable_Bandage={'Bandage',5},Resource_Gnome={'Gnome',1},Resource_Watch={'Gold watch',1,'Can be sold to the trader.'},Resource_Ring={'Ring',1,'',50,0},Holdable_Axe={'Axe',1},Equipment_Coat={'Coat',1},Artifact_Orb={'Orb',1}}
+    lua.execute("shared={} ModRef={GetSharedVariable=function(_,k) return shared[k] end,SetSharedVariable=function(_,k,v) shared[k]=v end}"); lua.execute("""W.catalog={Ammo_9mm={'9mm rounds',60},Food_Bread={'Bread',1},Food_Can={'Canned meat',5},Drink_Vodka={'Vodka',1},Resource_Wood={'Wood',20},Resource_Nails={'Nails',50},Weapon_Rifle={'Rifle',1},Consumable_Bandage={'Bandage',5},Resource_Gnome={'Gnome',1},Resource_Watch={'Gold watch',1,'Can be sold to the trader.'},Resource_Ring={'Ring',1,'',50,0},Holdable_Axe={'Axe',1},Equipment_Coat={'Coat',1},Artifact_Orb={'Orb',1}}
     W.size={Weapon_Rifle={4,1},Holdable_Axe={1,2},Equipment_Coat={2,2}}
     C=require('config'); K=require('game').K"""); lua.execute(cfg); lua.execute(pre)
     lua.execute("""W.init(K)
@@ -42,7 +42,7 @@ test("long labels get smaller letters",GN,"W.run(20) W.esc() press('Gnome') W.ru
 test("same with boxed rows",GN+MIX,"W.run(5) W.esc() assert(rows()=='RESUME | SETTINGS | GNOME | SAVE | QUIT', rows()) assert(W.menu.list.kids[4].class=='SizeBox' and W.menu.list.kids[4].HeightOverride==60)",pre="W.wrapRows=true")
 test("other language: found by its internal name",GN,"W.run(5) W.esc() assert(rows()=='Folytat | Beállít | Gnome | Kilép', rows())",pre="W.menuRows={{'Folytat','a'},{'Beállít','BP_MenuButton_Settings'},{'Kilép','c'}}")
 test("no Settings row: sits below the last one",GN,"W.run(5) W.esc() assert(rows()=='A | B | C | GNOME', rows())",pre="W.menuRows={{'A','a'},{'B','b'},{'C','c'}}")
-test("menu opens, shows status, closes with Back",GN+MIX,"W.run(60) W.esc() press('Gnome') see('GNOME') see('5 containers. Gnome: seen') see('Version 0.6.0') see('SORTING: ON') see('CONTAINERS') assert(not rows():find('RESUME')) press('Back') assert(rows()=='RESUME | SETTINGS | GNOME | SAVE | QUIT', rows())")
+test("menu opens, shows status, closes with Back",GN+MIX,"W.run(60) W.esc() press('Gnome') see('GNOME') see('5 containers. Gnome: seen') see('Version '..require('version')) see('SORTING: ON') see('CONTAINERS') assert(not rows():find('RESUME')) press('Back') assert(rows()=='RESUME | SETTINGS | GNOME | SAVE | QUIT', rows())")
 test("closing with Escape and opening again",GN+MIX,"W.run(20) W.esc() press('Gnome') W.esc() W.run(3) W.esc() assert(rows()=='RESUME | SETTINGS | GNOME | SAVE | QUIT', rows()) press('Gnome') see('SORTING')")
 test("a brand-new Escape menu gets the button too",GN,"W.run(5) W.esc() W.esc() W.menu.alive=false W.menu=W.pauseMenu({{'RESUME','r'},{'SETTINGS','s'},{'QUIT','q'}}) W.esc() W.run(2) assert(rows()=='RESUME | SETTINGS | GNOME | QUIT', rows())")
 test("turn sorting off and on",GN+MIX,"W.run(16) W.esc() press('Gnome') press('Sorting: on') see('SORTING: OFF') see(\"taking a break\") local m=W.moves W.esc() W.run(60) assert(W.moves==m) W.esc() press('Gnome') press('Sorting: off') see('SORTING: ON') W.esc() W.run(60) "+SORTED)
@@ -91,7 +91,8 @@ test("he disappears on the way",WALK+MIX,"W.run(17) g.alive=false W.run(60) "+SO
 test("walking switched off is remembered",WALK+MIX,"W.run(3) W.esc() press('Gnome') press('Walking: on') see('WALKING: OFF') W.esc() W.run(60) assert(W.walks==0) "+SORTED)
 test("nobody near: no walking",WALK+MIX+"W.pawn.loc={X=900000,Y=0,Z=0}","W.run(60) assert(W.walks==0) "+SORTED)
 
-test("installed twice: only one copy works",GN+MIX,"W.run(60) assert(W.moves==0) shared['GnomeSorter.at']=-100 W.run(60) "+SORTED,pre="shared={['GnomeSorter.owner']='other'} ModRef={GetSharedVariable=function(_,k) if k=='GnomeSorter.at' and not shared.gone and W.now<58 then return W.now end return shared[k] end,SetSharedVariable=function(_,k,v) shared[k]=v end}")
+test("installed twice: the other one works, this one stays idle",GN+MIX,"W.run(60) assert(W.moves==0) W.esc() see('RESUME') assert(not rows():find('GNOME'),rows())",pre="shared['GnomeSorter.owner']='other' shared['GnomeSorter.version']='9.0.0' ModRef.GetSharedVariable=function(_,k) if k=='GnomeSorter.at' then return W.now end return shared[k] end")
+test("the other one has stopped: this one takes over",GN+MIX,"W.run(60) "+SORTED,pre="shared['GnomeSorter.owner']='other' shared['GnomeSorter.version']='9.0.0' shared['GnomeSorter.at']=1")
 # --- two PCs: a host and a friend who joined, talking only through the two game messages
 def pair(name, setup, script, loss=True):
     host=new(setup); guest=new("W.host=false")
@@ -118,7 +119,7 @@ def pair(name, setup, script, loss=True):
 def gopen(g,run): g.execute("W.menu.inView=true W.ctrl.bShowMouseCursor=true"); run(1); g.execute("W.click(W.menu,'Gnome')"); run(3)
 def tap(g,run,label): g.execute(f"W.click(W.menu,[[{label}]])"); run(1.5)
 def friend_menu(h,g,run):
-    run(40); gopen(g,run); g.execute("see('Everything is in its place') see('5 containers') see('SORTING: ON') see('Version 0.6.0')")
+    run(40); gopen(g,run); g.execute("see('Everything is in its place') see('5 containers') see('SORTING: ON') see('Version '..require('version'))")
     tap(g,run,'Containers'); g.execute("see('FRIDGE 3M: FOOD, DRINKS, PLANTS') see('CABINET 8M')")
     tap(g,run,'Cabinet'); tap(g,run,'Food: no'); g.execute("see('FOOD: YES')"); h.execute("assert(require('store').get('box',(function() for _,b in ipairs(require('brain').body().boxes) do if b.name=='Cabinet' then return b.key end end end)()):find('food'))")
     h.execute("W.put(cup,'Food_Bread',1,0) before=total()"); run(20); h.execute("assert(has(cup,'Bread'),'moved while the friend had the page open')")

@@ -55,8 +55,9 @@ namespace MiseryModpack
 
     class Settings
     {
-        public string game, author, packUrl;
+        public string game, author, packUrl, updatedTo;   // updatedTo: the launcher file that was put in last
         public List<string> off = new List<string>(), on = new List<string>();   // mods the player switched himself
+        public List<string> hubOff = new List<string>();   // mods that the launcher switched off in the MISERY Mod Hub
 
         public static Settings Load()
         {
@@ -91,6 +92,7 @@ namespace MiseryModpack
         public static string Downloads => Path.Combine(Data, "downloads");
         public static string Backups => Path.Combine(Data, "Save backups");
         public static string MyMods => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "MISERY Mods");
+        public static string HubOff => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MISERY", "Saved", "MiseryMods.hub.disabled.txt");
         public static string Saves => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MISERY", "Saved", "SaveGames");
     }
 

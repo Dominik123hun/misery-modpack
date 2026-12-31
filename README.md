@@ -9,7 +9,7 @@ Our mods for the co-op game [MISERY](https://store.steampowered.com/app/2119830)
 1. Download **[MiseryModpack.exe](https://github.com/Dominik123hun/misery-modpack/raw/main/MiseryModpack.exe)** and put it anywhere, such as your desktop.
 2. Open it and press **PLAY**. It installs what is missing, updates the mods and starts the game through Steam.
 
-Everyone who plays together does the same, so everyone has the same mods.
+Everyone who plays together does the same, so everyone has the same mods. Always start the game from the launcher: it updates itself when you open it, and the mods when you press PLAY. A new version can take about 5 minutes to reach everyone.
 
 Windows may say "Windows protected your PC", because the launcher isn't signed by a company. Press **More info**, then **Run anyway**. If your antivirus removes `dwmapi.dll`, add an exception for the game's `Win64` folder. That file is what loads the mods.
 
@@ -35,7 +35,7 @@ The launcher's **Make mods** page makes a small mod that already works, puts it 
 ## What is in here
 
 - `pack.json`: the list the launcher reads: mods, versions, what's new, checksums
-- `mods/`: the mod files that the launcher downloads
+- `mods/`, `launcher-versions/`: the files that the launcher downloads
 - `mods-src/`: the source of the mods, `kit/`: the parts they share
 - `launcher/`: the source of the launcher (C#)
 - `test/`: tests that run the mods against a pretend game

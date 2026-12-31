@@ -29,7 +29,7 @@ namespace MiseryModpack
             plain = new ActionButton("Play without mods", async () => await main.Play(false), ActionButton.Look.Quiet) { Margin = new Padding(0, Theme.Px(14), Theme.Px(18), 0) };
             add = new ActionButton("Add a mod from a file", AddFile, ActionButton.Look.Quiet);
             remove = new ActionButton("Remove this mod", RemoveChosen, ActionButton.Look.Quiet) { Margin = new Padding(Theme.Px(14), 0, 0, 0) };
-            update = new ActionButton("Update the launcher", async () => await main.Do(() => SelfUpdate.Run(main.Pack.launcher, main.Say)));
+            update = new ActionButton("Update the launcher", async () => await main.Do(() => SelfUpdate.Run(main.Pack.launcher, main.Settings, main.Say)));
             again = new ActionButton("Try again", async () => await main.Refresh2());
             under.Controls.AddRange(new Control[] { add, remove, update, again });
 
@@ -128,8 +128,6 @@ namespace MiseryModpack
                 var steps = main.Installer().Plan(main.Pack, main.Settings);
                 string text = steps.Count > 0 ? "Play will " + string.Join(", ", steps) + ", then start the game." : "Everything is up to date.";
                 if (main.Offline) text = "No connection, so this is the mod list from last time. " + text;
-                var twice = rows.FirstOrDefault(row => row.Listed && !main.Settings.IsOff(row.Mod) && main.Game.HasWorkshopItem(row.Mod.workshop));
-                if (twice != null) text = twice.Mod.Title + " is also on this PC through the Steam Workshop. Unsubscribe there, so it doesn't run twice. " + text;
                 Status(text);
             }
             catch (IOException) { }

@@ -17,6 +17,8 @@ UE4SS = {
 
 def sha(data): return hashlib.sha256(data).hexdigest()
 
+def git_has(path): return path.exists() and subprocess.run(["git", "cat-file", "-e", f"HEAD:{path.relative_to(ROOT).as_posix()}"], cwd=ROOT, capture_output=True).returncode == 0
+
 def pack(folder):
     info = json.loads((folder / "mod.json").read_text("utf-8"))
     kit = info.pop("kit", [])
@@ -35,8 +37,7 @@ def pack(folder):
             archive.writestr(entry, files[name])
     data = data.getvalue()
     target = ROOT / "mods" / f"{info['id']}-{info['version']}.zip"
-    released = subprocess.run(["git", "cat-file", "-e", f"HEAD:mods/{target.name}"], cwd=ROOT, capture_output=True).returncode == 0
-    if released and target.exists() and target.read_bytes() != data: sys.exit(f"{target.name} is already released and its content changed. Raise the version in mod.json.")
+    if git_has(target) and target.read_bytes() != data: sys.exit(f"{target.name} is already released and its content changed. Raise the version in mod.json.")
     target.parent.mkdir(exist_ok=True)
     target.write_bytes(data)
     return {**info, "url": f"mods/{target.name}", "sha256": sha(data)}
@@ -56,7 +57,11 @@ def main():
         mods.append(mine if mine and number(mine["version"]) >= number(mod["version"]) else mod)
     mods += fresh.values()
     launcher = re.search(r"<Version>([\d.]+)</Version>", (ROOT / "launcher/MiseryModpack.csproj").read_text("utf-8")).group(1)
-    result = {"format": 1, "name": "MISERY Modpack", "launcher": {"version": launcher, "url": exe.name, "sha256": sha(exe.read_bytes())}, "ue4ss": UE4SS, "mods": mods}
+    build = ROOT / "launcher-versions" / f"{exe.stem}-{launcher}.exe"
+    if git_has(build) and build.read_bytes() != exe.read_bytes(): sys.exit(f"Launcher {launcher} is already released and it changed. Raise <Version> in launcher/MiseryModpack.csproj.")
+    build.parent.mkdir(exist_ok=True)
+    shutil.copy(exe, build)
+    result = {"format": 1, "name": "MISERY Modpack", "launcher": {"version": launcher, "url": f"launcher-versions/{build.name}", "sha256": sha(exe.read_bytes())}, "ue4ss": UE4SS, "mods": mods}
     listing.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", "utf-8")
     for mod in mods: print(mod["id"], mod["version"])
 

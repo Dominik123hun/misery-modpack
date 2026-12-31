@@ -72,13 +72,6 @@ namespace MiseryModpack
             return list;
         }
 
-        public bool HasWorkshopItem(string item)
-        {
-            if (string.IsNullOrEmpty(item) || !Regex.IsMatch(item, @"^\d+$")) return false;
-            var steamapps = Directory.GetParent(Root)?.Parent;
-            return steamapps != null && Directory.Exists(Path.Combine(steamapps.FullName, "workshop", "content", SteamId, item));
-        }
-
         public static bool Running
         {
             get

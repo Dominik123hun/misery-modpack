@@ -1,4 +1,4 @@
-GnomeSorter 0.6.0 for MISERY
+GnomeSorter 0.6.1 for MISERY
 
 Needs UE4SS 4.0.0 or newer. Works solo and in co-op.
 The host needs it, because the sorting runs on the host's PC.

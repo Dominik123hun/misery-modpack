@@ -60,7 +60,7 @@ head.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = T
             Controls.Add(stage);
             Controls.Add(head);
             Show(play, tabs[0]);
-            Shown += async (_, __) => await Refresh2();
+            Shown += async (_, __) => { await Refresh2(); await UpdateMyself(); };
             Activated += (_, __) => { if (!Busy && shown == make) make.Reload(); };
         }
 
@@ -109,12 +109,28 @@ head.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = T
             return good;
         }
 
-        public Task Refresh2() => Do(async () =>
+        public Task Refresh2() => Do(GetList);
+        async Task GetList()
         {
             Say("Looking for new versions...");
             try { (Pack, Offline) = await Task.Run(() => PackSource.Get(Settings)); Problem = null; }
             catch (UserProblem problem) { Problem = problem.Message; }
-        });
+        }
+
+        // A new launcher installs itself at the start. When that fails, the button on the Play page stays as the way to do it.
+        async Task UpdateMyself()
+        {
+            if (Busy || IsDisposed || !SelfUpdate.Due(Pack, Settings)) return;
+            Busy = true;
+            Redraw();
+            try { await SelfUpdate.Run(Pack.launcher, Settings, Say); }
+            catch (Exception) { }
+            finally
+            {
+                Busy = false;
+                if (!IsDisposed) Redraw();
+            }
+        }
 
         public void RequireGame()
         {
@@ -145,8 +161,8 @@ head.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = T
             RequireGame();
             if (Game.Running) throw new UserProblem("MISERY is already running.");
             var installer = Installer();
-            var saves = Task.Run(() => MiseryModpack.Installer.BackUpSaves(Places.Saves, Places.Backups, Say));
-            await saves;
+            if (withMods) await GetList();   // the launcher may have been open for hours
+            await Task.Run(() => MiseryModpack.Installer.BackUpSaves(Places.Saves, Places.Backups, Say));
             if (withMods) await Task.Run(() => installer.Prepare(Pack, Settings));
             else MiseryModpack.Installer.Guard(() => { installer.SwitchLoader(false); return true; });
             Say("Starting MISERY...");

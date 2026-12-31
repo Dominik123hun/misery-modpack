@@ -63,8 +63,6 @@ static class CoreTests
         File.WriteAllText(P("SteamB", "steamapps", "libraryfolders.vdf"), "\"libraryfolders\"\n{\n \"0\"\n {\n  \"path\"\t\t\"" + P("SteamA").Replace("\\", "\\\\") + "\"\n }\n}");
         Check(Game.Libraries(P("SteamB")).Contains(P("SteamA")), "other Steam libraries are found");
         Check(Game.RootOf(game.Win64) == game.Root && Game.RootOf(P("SteamB")) == null, "any folder inside the game will do");
-        Directory.CreateDirectory(P("SteamA", "steamapps", "workshop", "content", "2119830", "3866865704"));
-        Check(game.HasWorkshopItem("3866865704") && !game.HasWorkshopItem("1") && !game.HasWorkshopItem(".."), "a Workshop copy is noticed");
 
         // A mod that is an early test waits until the player switches it on
         var early = pack.mods.FirstOrDefault(mod => mod.early == true);
@@ -98,6 +96,22 @@ static class CoreTests
         Check(installer.Reloading, "Ctrl+R can be switched on");
         installer.Reloading = false;
         Check(!installer.Reloading, "and off");
+
+        // Never twice
+        string[] HubOff() => File.Exists(Places.HubOff) ? File.ReadAllLines(Places.HubOff) : new string[0];
+        Check(HubOff().Contains("GnomeSorter"), "the Workshop copy is switched off in the Mod Hub");
+        File.AppendAllText(Places.HubOff, "SomethingElse\n");
+        settings.SetOff("GnomeSorter", true); installer.Prepare(pack, settings).Wait();
+        Check(!HubOff().Contains("GnomeSorter") && HubOff().Contains("SomethingElse"), "it may load again when the pack's copy is off");
+        settings.SetOff("GnomeSorter", false); installer.Prepare(pack, settings).Wait(); installer.Prepare(pack, settings).Wait();
+        Check(HubOff().Count(line => line == "GnomeSorter") == 1, "and is off again with it");
+        string second = Path.Combine(game.Mods, "GnomeSorter-old");
+        Files.CopyFolder(Path.Combine(game.Mods, "GnomeSorter"), second); File.Delete(Path.Combine(second, "mod.json"));
+        string listed = Path.Combine(game.Mods, "mods.txt"); File.AppendAllText(listed, "GnomeSorter-old : 1\n");
+        installer.Prepare(pack, settings).Wait();
+        Check(!File.Exists(Path.Combine(second, "enabled.txt")) && File.ReadAllText(listed).Contains("GnomeSorter-old : 0") && File.ReadAllText(listed).Contains("Keybinds : 1"), "a second copy under another name is switched off, nothing else");
+        Check(File.Exists(Path.Combine(game.Mods, "GnomeSorter", "enabled.txt")) && File.Exists(Path.Combine(game.Mods, "SkipShining", "enabled.txt")), "the pack's own copy stays on");
+        Directory.Delete(second, true);
 
         // Updates
         string config = Path.Combine(game.Mods, "GnomeSorter", "Scripts", "config.lua");
@@ -174,11 +188,12 @@ static class CoreTests
         File.WriteAllText(game.Log, "UE4SS - v4.0.0");
         Directory.CreateDirectory(Path.Combine(game.Mods, "SomeoneElse", "Scripts"));
         File.WriteAllText(Path.Combine(game.Mods, "SomeoneElse", "Scripts", "main.lua"), "");
-        installer.RemoveAll();
+        installer.RemoveAll(settings);
         Check(installer.Ready && File.Exists(Path.Combine(game.Mods, "SomeoneElse", "Scripts", "main.lua")) && installer.Installed().Count == 0, "someone else's mod keeps working after Remove");
         Directory.Delete(Path.Combine(game.Mods, "SomeoneElse"), true);
-        installer.RemoveAll();
+        installer.RemoveAll(settings);
         Check(Everything(game.Root).SequenceEqual(before), "Remove leaves the game as it was");
+        Check(!HubOff().Contains("GnomeSorter") && HubOff().Contains("SomethingElse"), "and the Mod Hub's list too");
 
         // UE4SS that was already there
         var hub = FreshGame("Hub");
@@ -189,7 +204,7 @@ static class CoreTests
         File.WriteAllText(hub.Log, "[x] UE4SS - v4.0.0 Beta");
         hubInstaller.Prepare(pack, settings).Wait();
         Check(File.ReadAllText(Path.Combine(hub.Ue4ss, "UE4SS.dll")) == "theirs" && hubInstaller.Installed().Count == pack.mods.Count, "the Mod Hub's UE4SS is kept");
-        hubInstaller.RemoveAll();
+        hubInstaller.RemoveAll(settings);
         Check(File.Exists(Path.Combine(hub.Ue4ss, "UE4SS.dll")), "and stays after Remove");
         File.WriteAllText(hub.Log, "[x] UE4SS - v3.0.1");
         hubInstaller.Prepare(pack, settings).Wait();

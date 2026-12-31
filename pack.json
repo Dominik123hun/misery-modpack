@@ -2,9 +2,9 @@
   "format": 1,
   "name": "MISERY Modpack",
   "launcher": {
-    "version": "1.1.0",
-    "url": "MiseryModpack.exe",
-    "sha256": "59df0631b8d2a24f52a041bb729e6774a2ab7f395cb7b85e0b31c9111925f6ce"
+    "version": "1.2.0",
+    "url": "launcher-versions/MiseryModpack-1.2.0.exe",
+    "sha256": "b4e4adba169c46a72cccaef1a1407cf6426afc497223f029680c2f783402411d"
   },
   "ue4ss": {
     "version": "4.0.0",
@@ -15,12 +15,18 @@
     {
       "id": "GnomeSorter",
       "name": "Gnome Sorter",
-      "version": "0.6.0",
+      "version": "0.6.1",
       "by": "Dominik123hun",
       "description": "Your gnome keeps the bunker sorted by himself: food in the fridge, ammo in military boxes. Press Esc, then Gnome, to choose what goes where.",
       "who": "The host needs it. Friends need it to use the menu.",
       "workshop": "3866865704",
       "changes": [
+        {
+          "version": "0.6.1",
+          "notes": [
+            "Never runs twice: when it is installed more than once, only one copy works."
+          ]
+        },
         {
           "version": "0.6.0",
           "notes": [
@@ -45,8 +51,8 @@
           ]
         }
       ],
-      "url": "mods/GnomeSorter-0.6.0.zip",
-      "sha256": "fcbb89402fe9c0c0d9b8e23a32d145e3de1e1be1e62905369375dfa202807a5b"
+      "url": "mods/GnomeSorter-0.6.1.zip",
+      "sha256": "4034d4bc19b7bf7a52806f81a12dcf0e9270a05c0667572e1ce05e4803745b45"
     },
     {
       "id": "SkipShining",

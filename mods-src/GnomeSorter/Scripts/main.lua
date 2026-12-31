@@ -4,25 +4,12 @@ local Brain  = require("brain")
 local Link   = require("link")
 local Remote = require("remote")
 local Pages  = require("pages")
+local Single = require("single")
 local VERSION = require("version")
 
 Menu.label, Menu.tag, Link.mark = "Gnome", "GnomeSorter", "GnomeSorter1 "
 
-local TICK_MS, BROKEN_SECONDS, COPY_SECONDS = 100, 20, 3
-local me = tostring({}):match("0x%x+") or tostring(os.clock())
-
--- With the mod installed twice (modpack and Workshop, say), only one copy may work.
-local function anotherCopyRuns()
-    if type(ModRef) ~= "userdata" and type(ModRef) ~= "table" then return false end
-    local ok, other = pcall(function()
-        local owner, at = ModRef:GetSharedVariable("GnomeSorter.owner"), ModRef:GetSharedVariable("GnomeSorter.at")
-        if owner and owner ~= me and at and os.clock() - at < COPY_SECONDS then return true end
-        ModRef:SetSharedVariable("GnomeSorter.owner", me)
-        ModRef:SetSharedVariable("GnomeSorter.at", os.clock())
-        return false
-    end)
-    return ok and other
-end
+local TICK_MS, BROKEN_SECONDS = 100, 20
 local playing = false
 
 local function say(text) print("[GnomeSorter] " .. text .. "\n") end
@@ -67,9 +54,23 @@ if type(LoopInGameThreadWithDelay) ~= "function" then return say("this needs UE4
 local linkProblem = Link.start()
 if linkProblem then say("joined players can't use the menu: " .. linkProblem) end
 
-local brokenUntil = 0
+local brokenUntil, working, told = 0, nil, false
+Single.mine()   -- claims the job right away, before any copy has touched the game
 LoopInGameThreadWithDelay(TICK_MS, function()
-    if os.clock() < brokenUntil or anotherCopyRuns() then return end
+    local mine = Single.mine()
+    if mine ~= working then
+        if working ~= nil or not mine then say(mine and "this copy does the sorting" or "another copy does the sorting, this one stays idle") end
+        if working then pcall(Menu.close) Menu.forget() end
+        working = mine
+    end
+    if not mine then
+        if Single.blockedBy and not told and Game.player() then
+            told = true
+            Game.note(Game.player(), "An old Gnome Sorter (" .. Single.blockedBy .. ") from the Steam Workshop is on, so the new one is off. Unsubscribe from it and restart.")
+        end
+        return
+    end
+    if os.clock() < brokenUntil then return end
     local ok, failure = pcall(tick)
     if not ok then
         brokenUntil = os.clock() + BROKEN_SECONDS

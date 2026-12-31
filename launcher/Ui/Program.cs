@@ -45,7 +45,10 @@ namespace MiseryModpack
         static string Me => Assembly.GetExecutingAssembly().Location;
         public static bool Available(Pack pack) => pack?.launcher?.url != null && Web.GoodHash(pack.launcher.sha256) && Versions.Compare(pack.launcher.version, Program.Version) > 0;
 
-        public static async Task Run(FileRef fresh, Action<string> say)
+        // By itself at the start. Each file is tried once, so a faulty one can't restart the launcher forever.
+        public static bool Due(Pack pack, Settings settings) => Available(pack) && !pack.launcher.sha256.Equals(settings.updatedTo, StringComparison.OrdinalIgnoreCase);
+
+        public static async Task Run(FileRef fresh, Settings settings, Action<string> say)
         {
             string file = await Web.Download(fresh.url, fresh.sha256, "launcher " + fresh.version, say);
             string old = Me + ".old";
@@ -57,6 +60,9 @@ namespace MiseryModpack
                 catch { if (File.Exists(Me)) File.Delete(Me); File.Move(old, Me); throw; }
                 return true;
             });
+            settings.updatedTo = fresh.sha256;
+            settings.Save();
+            say("Starting the new launcher...");
             Shell.Open(Me);
             Application.Exit();
         }

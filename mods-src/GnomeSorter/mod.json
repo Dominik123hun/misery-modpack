@@ -1,13 +1,17 @@
 {
   "id": "GnomeSorter",
   "name": "Gnome Sorter",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "by": "Dominik123hun",
   "description": "Your gnome keeps the bunker sorted by himself: food in the fridge, ammo in military boxes. Press Esc, then Gnome, to choose what goes where.",
   "who": "The host needs it. Friends need it to use the menu.",
   "workshop": "3866865704",
   "kit": ["menu", "link"],
   "changes": [
+    {
+      "version": "0.6.1",
+      "notes": ["Never runs twice: when it is installed more than once, only one copy works."]
+    },
     {
       "version": "0.6.0",
       "notes": [

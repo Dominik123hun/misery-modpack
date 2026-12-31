@@ -240,6 +240,7 @@ namespace MiseryModpack
                     InstallZip(zip, mod);
                 }
                 SwitchMod(mod.id, !off);
+                OnlyOne(mod, !off, settings);
             }
             foreach (var other in installed.Where(one => !listed.Any(mod => Same(mod.id, one.Info.id))))
             {
@@ -249,9 +250,47 @@ namespace MiseryModpack
             }
         }
 
-        // Takes out every mod the launcher put in, and UE4SS when the launcher installed it.
-        public string RemoveAll() => Guard(() =>
+        // A mod may be on this PC a second time: from the Steam Workshop through the MISERY Mod Hub, or as an older
+        // folder under another name. Only the pack's copy may load.
+        void OnlyOne(ModInfo mod, bool on, Settings settings) => Guard(() =>
         {
+            if (!string.IsNullOrEmpty(mod.workshop)) SwitchInHub(mod.id, !on, settings);
+            if (!on || !Directory.Exists(game.Mods)) return;
+            foreach (string folder in Directory.GetDirectories(game.Mods))
+            {
+                string name = Path.GetFileName(folder), main = Path.Combine(folder, "Scripts", "main.lua"), mark = Path.Combine(folder, "enabled.txt");
+                if (Same(name, mod.id) || !File.Exists(main)) continue;
+                if (!File.ReadAllText(main).Contains("[" + mod.id + "]") && !Same(MyMods.ReadInfo(folder)?.id, mod.id)) continue;
+                if (File.Exists(mark)) File.Delete(mark);
+                SwitchInList(name);
+                say("Switched off a second " + mod.Title + " in the folder " + name + ".");
+            }
+        });
+        // UE4SS also has a list of mods to load, next to the folders.
+        void SwitchInList(string name)
+        {
+            string list = Path.Combine(game.Mods, "mods.txt");
+            if (!File.Exists(list)) return;
+            string text = File.ReadAllText(list), changed = Regex.Replace(text, @"(?mi)^(\s*" + Regex.Escape(name) + @"\s*:\s*)1", "${1}0");
+            if (changed != text) Files.WriteText(list, changed);
+        }
+        // The Hub keeps the ids of switched-off mods in a file, one per line. What was off before stays off.
+        void SwitchInHub(string id, bool load, Settings settings)
+        {
+            var lines = File.Exists(Places.HubOff) ? File.ReadAllLines(Places.HubOff).Where(line => line.Trim() != "").ToList() : new List<string>();
+            bool isOff = lines.Contains(id), ours = settings.hubOff != null && settings.hubOff.Contains(id);
+            if (!load && !isOff) { lines.Add(id); if (!ours) (settings.hubOff = settings.hubOff ?? new List<string>()).Add(id); }
+            else if (load && isOff && ours) { lines.Remove(id); settings.hubOff.Remove(id); }
+            else return;
+            Directory.CreateDirectory(Path.GetDirectoryName(Places.HubOff));
+            Files.WriteText(Places.HubOff, string.Concat(lines.Select(line => line + "\n")));
+            settings.Save();
+        }
+
+        // Takes out every mod the launcher put in, and UE4SS when the launcher installed it.
+        public string RemoveAll(Settings settings) => Guard(() =>
+        {
+            foreach (string id in (settings.hubOff ?? new List<string>()).ToList()) SwitchInHub(id, true, settings);
             SwitchLoader(true);
             int mods = 0;
             foreach (var mod in Installed()) { Files.DeleteFolder(mod.Folder); mods++; }

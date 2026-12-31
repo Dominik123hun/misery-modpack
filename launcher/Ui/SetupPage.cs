@@ -65,7 +65,7 @@ namespace MiseryModpack
             {
                 main.RequireGame();
                 main.RequireClosed();
-                result = await Task.Run(() => main.Installer().RemoveAll());
+                result = await Task.Run(() => main.Installer().RemoveAll(main.Settings));
             });
             if (result != null) status.Text = result;
         }
